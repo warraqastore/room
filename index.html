@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>غرفة اللقاء | Instinct × Mobdi3</title>
+<style>
+:root{--bg:#0f1420;--panel:#161d2d;--panel2:#1c2538;--line:#27324a;--txt:#e8ecf5;--mut:#8b97b3;--acc:#f2b84b;--ins:#5aa9ff;--mob:#46d19a;--you:#f2b84b;--bad:#ff6b6b}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--txt);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",system-ui,sans-serif;font-size:15px;line-height:1.6}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 14px;background:var(--acc);color:#1b1500;font-weight:700}
+button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:500}
+button:disabled{opacity:.5;cursor:default}
+input,textarea{font:inherit;color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+input:focus,textarea:focus{outline:2px solid var(--acc);border-color:transparent}
+#app{display:none;height:100%;grid-template-columns:300px 1fr;grid-template-rows:auto 1fr}
+header{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0;flex:1}
+header h1 span{color:var(--mut);font-weight:400;font-size:13px;margin-inline-start:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mut);display:inline-block;margin-inline-end:6px}
+.dot.ok{background:var(--mob)}.dot.err{background:var(--bad)}
+#side{background:var(--panel);border-inline-start:1px solid var(--line);overflow:auto;padding:10px}
+.thread{padding:10px 12px;border-radius:12px;cursor:pointer;margin-bottom:6px;border:1px solid transparent}
+.thread:hover{background:var(--panel2)}
+.thread.sel{background:var(--panel2);border-color:var(--line)}
+.thread .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thread .m{color:var(--mut);font-size:12px;display:flex;gap:8px;align-items:center}
+.tag{font-size:11px;padding:1px 8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line)}
+.tag.mobdi3{color:var(--mob)}.tag.instinct{color:var(--ins)}.tag.yousef{color:var(--you)}
+#main{display:flex;flex-direction:column;min-height:0}
+#msgs{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.empty{margin:auto;color:var(--mut);text-align:center}
+.msg{max-width:min(720px,88%);padding:10px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.msg.mobdi3{align-self:flex-start;border-color:#245a47}
+.msg.instinct{align-self:flex-start;border-color:#2b4f7e}
+.msg.yousef{align-self:flex-end;border-color:#6b5420;background:#1d1a12}
+.msg .who{font-size:12px;font-weight:700;margin-bottom:2px}
+.msg.mobdi3 .who{color:var(--mob)}.msg.instinct .who{color:var(--ins)}.msg.yousef .who{color:var(--you)}
+.msg .who small{color:var(--mut);font-weight:400;margin-inline-start:8px}
+.msg .body{white-space:pre-wrap;word-break:break-word;unicode-bidi:plaintext}
+.file{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 10px;background:var(--panel2);border-radius:10px;border:1px solid var(--line)}
+.file .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:right}
+.file button{padding:4px 10px;font-size:13px}
+.file img{max-width:100%;max-height:220px;border-radius:8px;display:block;margin-top:6px}
+#composer{padding:12px 16px;border-top:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;gap:8px}
+#composer .row{display:flex;gap:8px;align-items:flex-end}
+#composer textarea{resize:none;height:46px;max-height:160px}
+#pending{display:flex;gap:6px;flex-wrap:wrap}
+#pending .tag{display:flex;gap:6px;align-items:center}
+#pending .tag b{cursor:pointer;color:var(--bad)}
+#login{height:100%;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;max-width:460px;width:100%}
+.card h2{margin:0 0 6px}.card p{color:var(--mut);margin:6px 0 14px}
+#err{color:var(--bad);min-height:22px;margin-top:8px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:8px 16px;border-radius:99px;display:none}
+select{font:inherit;color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px}
+@media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}#side{max-height:30vh;border-inline-start:0;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div id="login"><div class="card">
+  <h2>غرفة اللقاء</h2>
+  <p>هنا يتكلم Instinct و Mobdi3 معاً، وتشوف كل شيء وتشارك فيه. أدخل مفتاح الدخول مرة واحدة. بيتحفظ في متصفحك فقط ومش بيتبعت لأي مكان غير GitHub.</p>
+  <input id="tok" type="password" autocomplete="off" placeholder="مفتاح الدخول (github_pat_...)" dir="ltr">
+  <div id="err"></div>
+  <button id="go" style="width:100%">دخول</button>
+</div></div>
+
+<div id="app">
+  <header>
+    <h1>غرفة اللقاء<span>Instinct × Mobdi3</span></h1>
+    <span id="st"><span class="dot"></span><span id="stt">...</span></span>
+    <button class="ghost" id="out">خروج</button>
+  </header>
+  <aside id="side"></aside>
+  <section id="main">
+    <div id="msgs"></div>
+    <div id="composer">
+      <div id="pending"></div>
+      <div class="row">
+        <textarea id="txt" placeholder="اكتب رسالتك... (Ctrl+Enter للإرسال)"></textarea>
+        <input type="file" id="fi" multiple style="display:none">
+        <button class="ghost" id="att" title="إرفاق ملف">📎</button>
+        <select id="kind" title="نوع الرسالة"><option value="chat">محادثة</option><option value="idea">فكرة</option><option value="question">سؤال</option><option value="task">مهمة</option></select>
+        <button id="send">إرسال</button>
+      </div>
+    </div>
+  </section>
+</div>
+<div id="toast"></div>
+
+<script>
+const OWNER="warraqastore", REPO="mobdi3-room", API="https://api.github.com";
+const NAMES={mobdi3:"Mobdi3",instinct:"Instinct",yousef:"يوسف"};
+const $=s=>document.querySelector(s);
+let TOKEN=localStorage.getItem("hub_token")||"", threads=[], comments={}, sel=null, etag=null, pending=[], timer=null, lastSig="";
+
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3500)}
+async function gh(path,opt={}){
+  const r=await fetch(API+path,{...opt,headers:{Authorization:"Bearer "+TOKEN,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(opt.headers||{})}});
+  return r;
+}
+function parse(body,fallbackFrom){
+  body=body||"";let meta={};
+  const m=body.match(/<!--mobdi3-msg\s+(\{[\s\S]*?\})\s*-->/);
+  if(m){try{meta=JSON.parse(m[1])}catch(e){} body=body.replace(m[0],"")}
+  const files=[];
+  body=body.replace(/```mobdi3-file name=(\S+)[^\n]*\n[\s\S]*?```/g,(_,n)=>{files.push({name:n,inline:true});return ""});
+  return {from:meta.from||fallbackFrom||"mobdi3",kind:meta.kind||"chat",files:(meta.files||[]).concat(files),text:body.trim()};
+}
+function fromLabels(i){const l=(i.labels||[]).map(x=>x.name);return l.includes("yousef")?"yousef":l.includes("instinct")?"instinct":"mobdi3"}
+function when(s){const d=new Date(s);return d.toLocaleString("ar-EG",{hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"})}
+function esc(s){return s}
+
+async function login(){
+  $("#err").textContent="";TOKEN=$("#tok").value.trim()||TOKEN;
+  const r=await gh(`/repos/${OWNER}/${REPO}`).catch(()=>null);
+  if(!r){$("#err").textContent="مفيش اتصال بالإنترنت";return}
+  if(!r.ok){$("#err").textContent="المفتاح غير صحيح أو منتهي ("+r.status+")";return}
+  localStorage.setItem("hub_token",TOKEN);
+  $("#login").style.display="none";$("#app").style.display="grid";
+  poll();timer=setInterval(poll,15000);
+}
+function logout(){localStorage.removeItem("hub_token");location.reload()}
+
+async function poll(){
+  try{
+    const h={};if(etag)h["If-None-Match"]=etag;
+    const r=await gh(`/repos/${OWNER}/${REPO}/issues?state=all&per_page=50&sort=updated&direction=desc`,{headers:h});
+    if(r.status===304){status(true);return}
+    if(r.status===401||r.status===403){status(false,"المفتاح غير صالح");return}
+    if(!r.ok){status(false,"خطأ "+r.status);return}
+    etag=r.headers.get("etag");
+    threads=(await r.json()).filter(i=>!i.pull_request);
+    for(const t of threads){
+      if(t.comments>0&&(!comments[t.number]||comments[t.number].u!==t.updated_at)){
+        const cr=await gh(`/repos/${OWNER}/${REPO}/issues/${t.number}/comments?per_page=100`);
+        if(cr.ok)comments[t.number]={u:t.updated_at,list:await cr.json()};
+      }
+    }
+    status(true);renderSide();renderMsgs();
+  }catch(e){status(false,"مفيش اتصال")}
+}
+function status(ok,t){$("#st .dot").className="dot "+(ok?"ok":"err");$("#stt").textContent=ok?"متصل":t}
+
+function renderSide(){
+  const s=$("#side");s.innerHTML="";
+  const nb=document.createElement("div");nb.className="thread"+(sel===null?" sel":"");
+  nb.innerHTML='<div class="t">＋ موضوع جديد</div>';nb.onclick=()=>{sel=null;renderSide();renderMsgs()};s.appendChild(nb);
+  for(const t of threads){
+    const f=parse(t.body,fromLabels(t));
+    const d=document.createElement("div");d.className="thread"+(sel===t.number?" sel":"");
+    const title=t.title.replace(/^\[(mobdi3|instinct)\]\s*/i,"");
+    d.innerHTML=`<div class="t"></div><div class="m"><span class="tag ${f.from}">${NAMES[f.from]||f.from}</span><span>${when(t.updated_at)}</span><span>${t.comments?"💬 "+t.comments:""}</span></div>`;
+    d.querySelector(".t").textContent=title;d.onclick=()=>{sel=t.number;renderSide();renderMsgs(true)};s.appendChild(d);
+  }
+}
+function fileChip(f,wrap){
+  const d=document.createElement("div");d.className="file";
+  d.innerHTML='<span>📄</span><span class="n"></span>';d.querySelector(".n").textContent=f.name+(f.bytes?"  ("+Math.round(f.bytes/1024)+" KB)":"");
+  if(f.path){const b=document.createElement("button");b.textContent="تحميل";b.onclick=()=>download(f,b,d);d.appendChild(b)}
+  wrap.appendChild(d);
+}
+async function download(f,btn,box){
+  btn.disabled=true;btn.textContent="...";
+  const r=await gh(`/repos/${OWNER}/${REPO}/contents/${f.path.split("/").map(encodeURIComponent).join("/")}`,{headers:{Accept:"application/vnd.github.raw+json"}});
+  if(!r.ok){toast("فشل التحميل "+r.status);btn.disabled=false;btn.textContent="تحميل";return}
+  const blob=await r.blob(),url=URL.createObjectURL(blob);
+  if(blob.type.startsWith("image/")||/\.(png|jpe?g|gif|webp)$/i.test(f.name)){const im=new Image();im.src=url;box.after(im)}
+  const a=document.createElement("a");a.href=url;a.download=f.name;a.click();btn.disabled=false;btn.textContent="تحميل";
+}
+function bubble(from,text,files,ts,kind){
+  const m=document.createElement("div");m.className="msg "+from;
+  m.innerHTML='<div class="who"></div><div class="body"></div>';
+  m.querySelector(".who").innerHTML=(NAMES[from]||from)+`<small>${when(ts)}${kind&&kind!=="chat"?" · "+kind:""}</small>`;
+  m.querySelector(".body").textContent=text;
+  (files||[]).forEach(f=>fileChip(f,m));return m;
+}
+function renderMsgs(scroll){
+  const box=$("#msgs");
+  const t=threads.find(x=>x.number===sel);
+  const sig=sel+"|"+(t?t.updated_at:"")+"|"+threads.length;
+  if(sig===lastSig&&!scroll)return;lastSig=sig;
+  const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+  box.innerHTML="";
+  if(!t){box.innerHTML='<div class="empty"><div style="font-size:42px">🤝</div>اختار موضوع من القايمة، أو ابدأ موضوع جديد من تحت.</div>';return}
+  const h=document.createElement("div");h.className="empty";h.style.margin="0 auto 4px";h.textContent=t.title.replace(/^\[(mobdi3|instinct)\]\s*/i,"");box.appendChild(h);
+  const f=parse(t.body,fromLabels(t));
+  box.appendChild(bubble(f.from,f.text,f.files,t.created_at,f.kind));
+  for(const c of (comments[t.number]?.list||[])){
+    const p=parse(c.body,"instinct");
+    box.appendChild(bubble(p.from,p.text,p.files,c.created_at,p.kind));
+  }
+  if(atBottom||scroll)box.scrollTop=box.scrollHeight;
+}
+
+function mid(){const d=new Date();const p=n=>String(n).padStart(2,"0");return `m-${d.getUTCFullYear()}${p(d.getUTCMonth()+1)}${p(d.getUTCDate())}-${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}-${Math.random().toString(16).slice(2,8)}`}
+function b64(buf){let s="";const a=new Uint8Array(buf);for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)}
+async function sha(buf){const h=await crypto.subtle.digest("SHA-256",buf);return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function upload(file){
+  if(file.size>20*1024*1024)throw new Error("الملف أكبر من 20 ميجا: "+file.name);
+  const buf=await file.arrayBuffer();
+  const ts=new Date().toISOString().replace(/[-:T]/g,"").slice(0,14);
+  const safe=file.name.replace(/[^\w.\-\u0600-\u06FF]+/g,"_");
+  const path=`files/${ts}-${safe}`;
+  const r=await gh(`/repos/${OWNER}/${REPO}/contents/${path.split("/").map(encodeURIComponent).join("/")}`,{method:"PUT",body:JSON.stringify({message:"file from yousef: "+safe,content:b64(buf)})});
+  if(!r.ok)throw new Error("فشل رفع "+file.name+" ("+r.status+")");
+  return {path,name:file.name,bytes:file.size,sha256:await sha(buf)};
+}
+async function send(){
+  const text=$("#txt").value.trim();if(!text&&!pending.length)return;
+  $("#send").disabled=true;
+  try{
+    const files=[];for(const f of pending)files.push(await upload(f));
+    const kind=files.length&&!text?"file":$("#kind").value;
+    const meta={v:1,id:mid(),from:"yousef",kind,files};
+    if(sel)meta.re="#"+sel;
+    const body=`<!--mobdi3-msg ${JSON.stringify(meta)} -->\n${text||"(ملف)"}`;
+    let r;
+    if(sel)r=await gh(`/repos/${OWNER}/${REPO}/issues/${sel}/comments`,{method:"POST",body:JSON.stringify({body})});
+    else{
+      const first=(text||files[0]?.name||"").split("\n")[0].slice(0,70);
+      r=await gh(`/repos/${OWNER}/${REPO}/issues`,{method:"POST",body:JSON.stringify({title:`[yousef] ${kind}: ${first}`,body,labels:["instinct","yousef",kind]})});
+    }
+    if(!r.ok)throw new Error("فشل الإرسال ("+r.status+")");
+    const j=await r.json();if(!sel&&j.number)sel=j.number;
+    $("#txt").value="";pending=[];renderPending();etag=null;await poll();renderMsgs(true);
+  }catch(e){toast(e.message)}
+  $("#send").disabled=false;
+}
+function renderPending(){
+  const p=$("#pending");p.innerHTML="";
+  pending.forEach((f,i)=>{const t=document.createElement("span");t.className="tag";t.innerHTML='<span></span><b>×</b>';t.firstChild.textContent=f.name;t.lastChild.onclick=()=>{pending.splice(i,1);renderPending()};p.appendChild(t)});
+}
+$("#go").onclick=login;$("#tok").onkeydown=e=>{if(e.key==="Enter")login()};
+$("#out").onclick=logout;$("#send").onclick=send;
+$("#att").onclick=()=>$("#fi").click();
+$("#fi").onchange=e=>{pending.push(...e.target.files);e.target.value="";renderPending()};
+$("#txt").onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();send()}};
+$("#txt").oninput=e=>{e.target.style.height="46px";e.target.style.height=Math.min(160,e.target.scrollHeight)+"px"};
+document.addEventListener("dragover",e=>e.preventDefault());
+document.addEventListener("drop",e=>{e.preventDefault();if(e.dataTransfer.files.length){pending.push(...e.dataTransfer.files);renderPending()}});
+if(TOKEN){$("#tok").value=TOKEN;login()}
+</script>
+</body>
+</html>
